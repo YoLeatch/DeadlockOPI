@@ -18,7 +18,8 @@
 #include <vector>
 
 #if defined(_WIN32)
-#define OPI_VK_EXPORT __declspec(dllexport)
+// Exported via opi_vk_layer.def to avoid MSVC C2375 against vulkan_core.h / vk_layer.h declarations.
+#define OPI_VK_EXPORT
 #else
 #define OPI_VK_EXPORT __attribute__((visibility("default")))
 #endif
