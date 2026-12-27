@@ -18,6 +18,7 @@ test('UI ships all 4 presets and default VAC-safe layers', () => {
   const tier3 = ui.DEFAULT_LAYERS.find((l) => l.id === 'tier3_vk_layer');
   assert.equal(tier3.enabled, false);
   assert.equal(tier3.experimental, true);
+  assert.equal(Boolean(tier3.disabled), false);
 });
 
 test('sanitizeScorecardForPreview strips sensitive fields and paths', () => {

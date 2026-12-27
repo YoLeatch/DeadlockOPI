@@ -44,7 +44,16 @@ avoids copying, vendoring, or linking any `GPL-3.0` code (such as
    - License: **Apache-2.0**
    - Repository: https://github.com/xunit/xunit
 
-## Planned Permissive Dependencies (Phase 3)
+10. **`KhronosGroup/Vulkan-Headers` v1.3.275** (`third_party/vulkan/include/`)
+    - License: **Apache-2.0**
+    - Repository: https://github.com/KhronosGroup/Vulkan-Headers
+    - Note: Minimal core C headers (`vulkan.h`, `vulkan_core.h`, `vk_layer.h`, `vk_platform.h`, `vk_icd.h`, `vk_video/*.h`) vendored for zero-SDK builds of `VK_LAYER_DEADLOCK_OPI`.
 
-- `AMD FidelityFX CAS` / `NVIDIA NIS` (MIT) — Phase 3 `VK_LAYER_DEADLOCK_OPI`
-- `xxHash` (BSD-2-Clause) — Phase 3 SPIR-V hashing
+11. **`Cyan4973/xxHash` v0.8.2** (`third_party/xxhash/xxhash.h`)
+    - License: **BSD-2-Clause**
+    - Repository: https://github.com/Cyan4973/xxHash
+    - Used in header-only `XXH_INLINE_ALL` mode for `XXH3-64` SPIR-V/DXBC shader hashing.
+
+## Planned Permissive Dependencies (Phase 3 Follow-Up)
+
+- `AMD FidelityFX CAS` / `NVIDIA NIS` (MIT) — optional spatial sharpening shaders for DRS scaling in Windows gameplay validation (`EXP-M11`/`EXP-M12`)

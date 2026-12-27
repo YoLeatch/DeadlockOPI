@@ -32,6 +32,26 @@ jobs:
         run: cmake --build build-clang --parallel
       - name: Test
         run: ctest --test-dir build-clang --output-on-failure
+      - name: ThreadSanitizer (Seqlock stress test)
+        run: |
+          clang++ -std=c++20 -fsanitize=thread -g -O1 -pthread \
+            -I src/core/include -I third_party \
+            src/core/src/OpiSharedState.cpp tests/cpp/shared_state_seqlock_test.cpp \
+            -o build-clang/shared_state_seqlock_tsan
+          ./build-clang/shared_state_seqlock_tsan
+
+  linux-vulkan-lavapipe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Vulkan Loader, Lavapipe, Validation Layers, and Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libvulkan-dev mesa-vulkan-drivers vulkan-validationlayers
+      - name: Configure (Release + Lavapipe Validation)
+        run: cmake -S . -B build-vk -G Ninja -DCMAKE_CXX_COMPILER=g++ -DOPI_ENABLE_VULKAN_LOADER_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build-vk --parallel
+      - name: Test (incl. VK_LAYER_KHRONOS_validation on Lavapipe)
+        run: ctest --test-dir build-vk --output-on-failure -V
 
   node-tests:
     runs-on: ubuntu-24.04

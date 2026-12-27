@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "frame_generation_allowed": false,
+  "profiles": [
+    {
+      "profile_id": "perfil_a_igpu",
+      "description": "iGPU ou dGPU 2-4 GB VRAM: ataque rapido contra pressao de fill-rate e VRAM > 80%",
+      "target_frametime_ms": 16.67,
+      "kp": 1.10,
+      "kd": 0.25,
+      "w_vram": 2.50,
+      "w_ctx": 0.30,
+      "rise_thresholds": [0.20, 0.45, 0.70],
+      "hysteresis_band": 0.15,
+      "attack_ms": 120.0,
+      "dwell_ms": 2500.0,
+      "emergency_ema_mult": 1.75,
+      "emergency_frames": 4,
+      "emergency_vram_ratio": 0.92,
+      "drift_frametime_pct": 0.20,
+      "drift_vram_pct": 0.30,
+      "allow_frame_generation": false
+    },
+    {
+      "profile_id": "perfil_b_cpu",
+      "description": "CPU antiga 2c/4t-4c/8t: prioriza orcamento de particulas e estabilidade de frame pacing",
+      "target_frametime_ms": 16.67,
+      "kp": 1.00,
+      "kd": 0.30,
+      "w_vram": 1.50,
+      "w_ctx": 0.45,
+      "rise_thresholds": [0.22, 0.48, 0.72],
+      "hysteresis_band": 0.15,
+      "attack_ms": 120.0,
+      "dwell_ms": 3000.0,
+      "emergency_ema_mult": 1.80,
+      "emergency_frames": 4,
+      "emergency_vram_ratio": 0.94,
+      "drift_frametime_pct": 0.20,
+      "drift_vram_pct": 0.35,
+      "allow_frame_generation": false
+    },
+    {
+      "profile_id": "perfil_c_6v6",
+      "description": "PC medio com quedas de 1% low em teamfights 6v6 e deriva apos 25-45 min",
+      "target_frametime_ms": 6.94,
+      "kp": 1.00,
+      "kd": 0.25,
+      "w_vram": 2.00,
+      "w_ctx": 0.35,
+      "rise_thresholds": [0.25, 0.50, 0.75],
+      "hysteresis_band": 0.15,
+      "attack_ms": 120.0,
+      "dwell_ms": 2500.0,
+      "emergency_ema_mult": 1.80,
+      "emergency_frames": 4,
+      "emergency_vram_ratio": 0.94,
+      "drift_frametime_pct": 0.20,
+      "drift_vram_pct": 0.35,
+      "allow_frame_generation": false
+    }
+  ]
+}

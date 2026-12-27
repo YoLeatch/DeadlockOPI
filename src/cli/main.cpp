@@ -1,8 +1,10 @@
 #include "opi/BottleneckClassifier.hpp"
+#include "opi/KillSwitchGuard.hpp"
 #include "opi/Kv1AstPatcher.hpp"
 #include "opi/OpiOrchestrator.hpp"
 #include "opi/PlatformAdapter.hpp"
 #include "opi/PrivacySanitizer.hpp"
+#include "opi/TeamfightGovernor.hpp"
 #include "opi/TelemetryModel.hpp"
 #include "opi/VpkSidecarClient.hpp"
 
@@ -36,13 +38,15 @@ bool HasFlag(int argc, char** argv, std::string_view flag) {
 }
 
 void PrintUsage() {
-    std::cout << "DeadlockOPI CLI (MIT - Tier 0/1/2)\n"
+    std::cout << "DeadlockOPI CLI (MIT - Tier 0/1/2/3)\n"
               << "Usage:\n"
               << "  opi_cli presets [--data <dir>]\n"
               << "  opi_cli inspect --steam <dir> [--data <dir>] [--state <dir>]\n"
               << "  opi_cli dry-run --steam <dir> --preset <id> [--data <dir>] [--state <dir>] [--account <id>] [--vpk-mip-k <0..2>]\n"
               << "  opi_cli apply   --steam <dir> --preset <id> [--data <dir>] [--state <dir>] [--account <id>] [--opi-addons] [--vpk-mip-k <0..2>]\n"
               << "  opi_cli vpk-plan --steam <dir> --vpk-profile <path> [--tool <path>] [--cache-dir <dir>] [--data <dir>] [--state <dir>] [--dry-run]\n"
+              << "  opi_cli vk-preflight --steam <dir> [--layer-dir <dir>] [--account <id>] [--data <dir>] [--state <dir>] [--opt-in]\n"
+              << "  opi_cli governor-sim [--profile <perfil_a_igpu|perfil_b_cpu|perfil_c_6v6>] [--data <dir>]\n"
               << "  opi_cli restore [--tx <id>] [--data <dir>] [--state <dir>]\n"
               << "  opi_cli status  --steam <dir> [--data <dir>] [--state <dir>]\n"
               << "  opi_cli analyze-csv <path.csv>\n"
@@ -249,6 +253,91 @@ int main(int argc, char** argv) {
             {"pgi_version", req.gameinfo_pgi_version}
         };
         std::cout << out.dump(2) << "\n";
+        return 0;
+    }
+
+    if (cmd == "vk-preflight") {
+        if (steam_dir.empty()) {
+            std::cerr << "Missing --steam <dir>\n";
+            return 2;
+        }
+        const auto disc = orch.InspectSteam(steam_dir);
+        if (!disc.ok) {
+            std::cerr << "Inspect failed: " << disc.error << "\n";
+            return 1;
+        }
+        const auto hw = platform.ProbeHardware();
+        opi::PreFlightInput in;
+        in.current_build_id = disc.info.manifest.build_id;
+        in.manifest_build_id = disc.info.manifest.build_id;
+        in.user_opted_in_tier3 = HasFlag(argc, argv, "--opt-in");
+        in.layer_dir = GetArg(argc, argv, "--layer-dir", (state_dir / "vulkan_layer").string());
+        in.gpu_vendor_id = hw.gpu_vendor_id;
+        in.gpu_is_intel_arc = hw.is_intel_arc;
+        in.consecutive_crashes_10m = opi::KillSwitchGuard::CountRecentCrashes(state_dir, platform, 0, 600);
+        const auto bin_dir = disc.info.gameinfo_path.parent_path().parent_path() / "bin" / "win64";
+        if (std::filesystem::exists(bin_dir)) {
+            for (const auto& entry : std::filesystem::directory_iterator(bin_dir)) {
+                if (entry.is_regular_file()) {
+                    in.win64_dll_names.push_back(entry.path().filename().string());
+                }
+            }
+        }
+        const auto dec = opi::KillSwitchGuard::EvaluatePreFlight(in);
+        json envs = json::object();
+        for (const auto& [k, v] : dec.env_vars) {
+            envs[k] = v;
+        }
+        json out = {
+            {"mode", dec.mode == opi::Tier3Mode::BalancedVulkan ? "BALANCED_VULKAN" : "SAFE_MODE"},
+            {"allowed_tier3", dec.allowed_tier3},
+            {"shader_profile_invalidated", dec.shader_profile_invalidated},
+            {"reasons", dec.reasons},
+            {"env_vars", envs}
+        };
+        std::cout << out.dump(2) << "\n";
+        return 0;
+    }
+
+    if (cmd == "governor-sim") {
+        const std::string prof = GetArg(argc, argv, "--profile", "perfil_c_6v6");
+        opi::GovernorConfig cfg;
+        std::string gerr;
+        if (!opi::TeamfightGovernor::LoadPresetConfig(data_dir / "governor_presets.json", prof, &cfg, &gerr)) {
+            std::cerr << "Governor preset error: " << gerr << "\n";
+            return 1;
+        }
+        opi::TeamfightGovernor gov(cfg);
+        json steps = json::array();
+        auto run_phase = [&](const char* label, int ticks, float dt_ms, float ema_ms, float p99_ms, uint32_t vram_mb, uint32_t budget_mb, float session_min, bool paused) {
+            opi::GovernorOutput last{};
+            for (int i = 0; i < ticks; ++i) {
+                opi::GovernorInput inp;
+                inp.dt_ms = dt_ms;
+                inp.frametime_ema_ms = ema_ms;
+                inp.frametime_p99_2s_ms = p99_ms;
+                inp.vram_used_mb = vram_mb;
+                inp.vram_budget_mb = budget_mb;
+                inp.session_minutes = session_min;
+                inp.has_game_context = paused;
+                inp.is_paused = paused;
+                last = gov.Step(inp);
+            }
+            steps.push_back({
+                {"phase", label},
+                {"level", last.level},
+                {"min_floor", last.min_floor_level},
+                {"render_scale", last.target_render_scale},
+                {"mip_lod_bias", last.target_mip_lod_bias},
+                {"recommend_restart", last.recommend_restart_after_match},
+                {"frame_generation_enabled", last.frame_generation_enabled}
+            });
+        };
+        run_phase("lane_min5", 5, 50.0f, cfg.target_frametime_ms * 0.85f, cfg.target_frametime_ms * 0.95f, 2000, 6000, 5.0f, false);
+        run_phase("teamfight_6v6", 12, 50.0f, cfg.target_frametime_ms * 1.75f, cfg.target_frametime_ms * 2.50f, 4900, 6000, 12.0f, false);
+        run_phase("paused", 1, 50.0f, cfg.target_frametime_ms * 1.75f, cfg.target_frametime_ms * 2.50f, 4900, 6000, 13.0f, true);
+        run_phase("lane_drift_min40", 5, 50.0f, cfg.target_frametime_ms * 1.10f, cfg.target_frametime_ms * 1.25f, 3800, 6000, 40.0f, false);
+        std::cout << json({{"profile_id", prof}, {"phases", steps}}).dump(2) << "\n";
         return 0;
     }
 

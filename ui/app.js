@@ -20,7 +20,7 @@
     { id: 'tier0_configs', label: 'Tier 0 — Configs Semânticas (gameinfo.gi + video.txt + machine_convars.vcfg)', badges: [{ text: 'VAC-Safe / Zero-Injection', cls: 'badge-green' }, { text: 'Mod Config', cls: 'badge-blue' }], enabled: true, experimental: false },
     { id: 'tier1_topology', label: 'Tier 1 — Topologia CPU (Soft CpuSets / EcoQoS off)', badges: [{ text: 'VAC-Safe / Zero-Injection', cls: 'badge-green' }, { text: 'Requer Admin', cls: 'badge-gray' }], enabled: false, experimental: false },
     { id: 'tier2_vpk', label: 'Tier 2 — Smart Local VPK (citadel/opi_addons/ — MIP Strip, LOD, VPCF, Panorama)', badges: [{ text: 'Mod Config', cls: 'badge-blue' }], enabled: false, experimental: false },
-    { id: 'tier3_vk_layer', label: 'Tier 3 — VK_LAYER_DEADLOCK_OPI (Isolada — Fase 3)', badges: [{ text: 'Experimental', cls: 'badge-amber' }], enabled: false, experimental: true, disabled: true },
+    { id: 'tier3_vk_layer', label: 'Tier 3 — VK_LAYER_DEADLOCK_OPI (Isolada + Teamfight Governor Render-Only + Kill-Switch)', badges: [{ text: 'Experimental', cls: 'badge-amber' }], enabled: false, experimental: true },
   ];
 
   const FORBIDDEN_RE = /(7656119\d{10}|[A-Za-z]:\\Users\\|\/home\/[^/\s]+|Bearer\s+\S+|GH_TOKEN|ghp_\w+|tunnel_token)/i;
