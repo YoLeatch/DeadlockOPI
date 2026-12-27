@@ -1,0 +1,26 @@
+// Representative lean sample of Deadlock VData syntax for offline semantic classifier tests.
+// Matches real GameTracking-Deadlock resource_name:"particles/*.vpcf" key patterns.
+{
+    "ability_parry_demo" = {
+        "m_ActiveParryParticle" = resource_name:"particles/generic/parry_active.vpcf"
+        "m_SuccessfulParryParticle" = resource_name:"particles/generic/parry_success.vpcf"
+        "m_ParryActivateParticle" = resource_name:"particles/generic/parry_activate.vpcf"
+        "m_SuccessfulAbilityParryParticle" = resource_name:"particles/generic/parry_ability_success.vpcf"
+    }
+    "ability_hero_demo" = {
+        "m_PreviewPathParticle" = resource_name:"particles/abilities/demo_preview_path.vpcf"
+        "m_strParticleStatusEffect" = resource_name:"particles/abilities/demo_status_effect.vpcf"
+        "m_MeleeAttackParticle" = resource_name:"particles/melee/demo_melee_attack.vpcf"
+        "m_szBulletTravelTracerParticle" = resource_name:"particles/weapons/demo_tracer.vpcf"
+        "m_strParticleEffect" = resource_name:"particles/abilities/demo_secondary_smoke.vpcf"
+    }
+    "hero_demo" = {
+        "m_hLowHealthParticle" = resource_name:"particles/heroes/demo_low_health.vpcf"
+        "m_hDeathParticle" = resource_name:"particles/heroes/demo_death.vpcf"
+        "m_hAmbientParticle" = resource_name:"particles/ambient/hero_ambient_embers.vpcf"
+    }
+    "npc_trooper_demo" = {
+        "m_ShieldActiveParticle" = resource_name:"particles/npc/trooper_shield_active.vpcf"
+        "m_DeathParticle" = resource_name:"particles/npc/trooper_death_debris.vpcf"
+    }
+}

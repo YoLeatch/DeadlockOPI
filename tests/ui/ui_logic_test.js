@@ -11,6 +11,10 @@ test('UI ships all 4 presets and default VAC-safe layers', () => {
   const tier0 = ui.DEFAULT_LAYERS.find((l) => l.id === 'tier0_configs');
   assert.equal(tier0.enabled, true);
   assert.equal(tier0.experimental, false);
+  const tier2 = ui.DEFAULT_LAYERS.find((l) => l.id === 'tier2_vpk');
+  assert.equal(tier2.enabled, false);
+  assert.equal(tier2.experimental, false);
+  assert.equal(Boolean(tier2.disabled), false);
   const tier3 = ui.DEFAULT_LAYERS.find((l) => l.id === 'tier3_vk_layer');
   assert.equal(tier3.enabled, false);
   assert.equal(tier3.experimental, true);

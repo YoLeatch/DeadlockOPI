@@ -59,3 +59,26 @@ jobs:
       - name: Build and Test (MSVC x64 /MT)
         shell: cmd
         run: build.bat tests
+
+  dotnet-vpk-tool-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test opi-vpk-tool (.NET 10 Linux)
+        run: dotnet test tools/opi-vpk-tool/DeadlockOPI.VpkTool.sln -c Release --verbosity normal
+
+  dotnet-vpk-tool-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test opi-vpk-tool (.NET 10 Windows)
+        run: dotnet test tools/opi-vpk-tool/DeadlockOPI.VpkTool.sln -c Release --verbosity normal
+      - name: Publish opi-vpk-tool (win-x64 framework-dependent)
+        run: dotnet publish tools/opi-vpk-tool/src/DeadlockOPI.VpkTool/DeadlockOPI.VpkTool.csproj -c Release -r win-x64 --self-contained false
+

@@ -1,11 +1,15 @@
 #include "opi/BottleneckClassifier.hpp"
+#include "opi/Kv1AstPatcher.hpp"
 #include "opi/OpiOrchestrator.hpp"
 #include "opi/PlatformAdapter.hpp"
 #include "opi/PrivacySanitizer.hpp"
 #include "opi/TelemetryModel.hpp"
+#include "opi/VpkSidecarClient.hpp"
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
+#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -32,12 +36,13 @@ bool HasFlag(int argc, char** argv, std::string_view flag) {
 }
 
 void PrintUsage() {
-    std::cout << "DeadlockOPI CLI (MIT - Tier 0/1 Zero-Injection)\n"
+    std::cout << "DeadlockOPI CLI (MIT - Tier 0/1/2)\n"
               << "Usage:\n"
               << "  opi_cli presets [--data <dir>]\n"
               << "  opi_cli inspect --steam <dir> [--data <dir>] [--state <dir>]\n"
-              << "  opi_cli dry-run --steam <dir> --preset <id> [--data <dir>] [--state <dir>] [--account <id>]\n"
-              << "  opi_cli apply   --steam <dir> --preset <id> [--data <dir>] [--state <dir>] [--account <id>] [--opi-addons]\n"
+              << "  opi_cli dry-run --steam <dir> --preset <id> [--data <dir>] [--state <dir>] [--account <id>] [--vpk-mip-k <0..2>]\n"
+              << "  opi_cli apply   --steam <dir> --preset <id> [--data <dir>] [--state <dir>] [--account <id>] [--opi-addons] [--vpk-mip-k <0..2>]\n"
+              << "  opi_cli vpk-plan --steam <dir> --vpk-profile <path> [--tool <path>] [--cache-dir <dir>] [--data <dir>] [--state <dir>] [--dry-run]\n"
               << "  opi_cli restore [--tx <id>] [--data <dir>] [--state <dir>]\n"
               << "  opi_cli status  --steam <dir> [--data <dir>] [--state <dir>]\n"
               << "  opi_cli analyze-csv <path.csv>\n"
@@ -169,11 +174,17 @@ int main(int argc, char** argv) {
             std::cerr << "Missing --steam <dir>\n";
             return 2;
         }
+        int vpk_k = 0;
+        const std::string k_arg = GetArg(argc, argv, "--vpk-mip-k");
+        if (!k_arg.empty()) {
+            vpk_k = std::clamp(std::atoi(k_arg.c_str()), 0, 2);
+        }
         opi::ApplyOptions opts;
         opts.preset_id = GetArg(argc, argv, "--preset", "competitivo");
         opts.account_id = GetArg(argc, argv, "--account");
         opts.dry_run = (cmd == "dry-run");
-        opts.manage_opi_addons_path = HasFlag(argc, argv, "--opi-addons");
+        opts.vpk_mip_strip_k = vpk_k;
+        opts.manage_opi_addons_path = HasFlag(argc, argv, "--opi-addons") || (vpk_k > 0);
         const auto rep = orch.ApplyPreset(steam_dir, opts);
         json out = {
             {"ok", rep.ok},
@@ -181,6 +192,8 @@ int main(int argc, char** argv) {
             {"tx_id", rep.tx_id},
             {"summary", rep.gameinfo_diff_summary},
             {"backend_flag", rep.backend.backend_flag},
+            {"vpk_mip_strip_k", opts.vpk_mip_strip_k},
+            {"manage_opi_addons_path", opts.manage_opi_addons_path},
             {"files_planned", rep.files_planned},
             {"rejected_count", rep.plan.rejected_entries.size()},
             {"warnings", rep.warnings},
@@ -188,6 +201,55 @@ int main(int argc, char** argv) {
         };
         std::cout << out.dump(2) << "\n";
         return rep.ok ? 0 : 1;
+    }
+
+    if (cmd == "vpk-plan") {
+        if (steam_dir.empty()) {
+            std::cerr << "Missing --steam <dir>\n";
+            return 2;
+        }
+        const std::string profile_path = GetArg(argc, argv, "--vpk-profile");
+        if (profile_path.empty()) {
+            std::cerr << "Missing --vpk-profile <path>\n";
+            return 2;
+        }
+        const auto disc = orch.InspectSteam(steam_dir);
+        if (!disc.ok) {
+            std::cerr << "Inspect failed: " << disc.error << "\n";
+            return 1;
+        }
+        std::string pgi_version;
+        if (const auto gi_text = platform.ReadTextFile(disc.info.gameinfo_path)) {
+            if (const auto parsed = opi::Kv1AstPatcher::Parse(*gi_text); parsed.ok) {
+                if (const auto* root = parsed.doc.FindFirstRoot("GameInfo")) {
+                    if (const auto* pgi = root->FindFirstChild("PGIVersion")) {
+                        pgi_version = pgi->value;
+                    }
+                }
+            }
+        }
+        const auto citadel_dir = disc.info.gameinfo_path.parent_path();
+        opi::VpkBuildRequest req;
+        req.tool_executable = GetArg(argc, argv, "--tool", "opi-vpk-tool");
+        req.source_vpk_path = citadel_dir / "pak01_dir.vpk";
+        req.output_dir = citadel_dir / "opi_addons";
+        req.profile_path = profile_path;
+        req.engine_facts_path = data_dir / "engine-facts.json";
+        req.cache_dir = GetArg(argc, argv, "--cache-dir", (state_dir / "vpk_cache").string());
+        req.steam_build_id = disc.info.manifest.build_id;
+        req.gameinfo_pgi_version = pgi_version;
+        req.dry_run = HasFlag(argc, argv, "--dry-run");
+
+        json out = {
+            {"tool", req.tool_executable.string()},
+            {"args", opi::VpkSidecarClient::BuildArguments(req)},
+            {"source_vpk", req.source_vpk_path.string()},
+            {"output_dir", req.output_dir.string()},
+            {"build_id", req.steam_build_id},
+            {"pgi_version", req.gameinfo_pgi_version}
+        };
+        std::cout << out.dump(2) << "\n";
+        return 0;
     }
 
     if (cmd == "restore") {

@@ -34,6 +34,7 @@ add_library(opi_core STATIC
     src/core/src/PrivacySanitizer.cpp
     src/core/src/SettingsStore.cpp
     src/core/src/OpiOrchestrator.cpp
+    src/core/src/VpkSidecarClient.cpp
 )
 
 target_include_directories(opi_core
@@ -100,6 +101,7 @@ if(OPI_BUILD_TESTS)
         telemetry_classifier_test
         benchmark_harness_test
         privacy_settings_test
+        vpk_sidecar_client_test
     )
     foreach(t ${OPI_TEST_NAMES})
         add_executable(${t} tests/cpp/${t}.cpp)

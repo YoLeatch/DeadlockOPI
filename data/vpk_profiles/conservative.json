@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "profile_id": "conservative",
+  "mount_mode": "isolated_opi_addons",
+  "kv3_output_encoding": "v4_uncompressed",
+  "textures": {
+    "enabled": true,
+    "world_drop_mips": 1,
+    "world_min_dimension": 1024,
+    "normal_map_drop_mips": 0,
+    "normal_map_min_dimension": 1024,
+    "hero_drop_mips": 0,
+    "hero_min_dimension": 2048,
+    "particle_sheet_min_dimension": 512,
+    "exclude_globs": [
+      "panorama/**",
+      "materials/ui/**",
+      "materials/hud/**",
+      "materials/minimap*",
+      "materials/colorcorrection*",
+      "*_lut*",
+      "*_cubemap*",
+      "*_envmap*",
+      "*_font*",
+      "materials/models/crosshair*"
+    ]
+  },
+  "models": {
+    "enabled": true,
+    "strategy": "switch_distance_only",
+    "distance_multiplier": 0.35,
+    "exclude_globs": [
+      "models/heroes/**",
+      "models/npc/**",
+      "models/props_gameplay/**",
+      "models/objectives/**"
+    ]
+  },
+  "particles": {
+    "enabled": true,
+    "disable_deferred_lights_on_secondary": true,
+    "disable_deferred_lights_on_ambient": true,
+    "disable_volumetric_on_non_critical": true,
+    "secondary_max_particles_scale": 0.75,
+    "secondary_min_particles_floor": 8,
+    "ambient_max_particles_scale": 0.5,
+    "ambient_disable_non_essential_children": true,
+    "protected_renderers": [
+      "C_OP_RenderSound",
+      "C_OP_RenderStatusEffectCitadel",
+      "C_OP_RenderStatusEffect"
+    ],
+    "critical_vdata_keys": [
+      "m_ActiveParryParticle",
+      "m_SuccessfulParryParticle",
+      "m_ParryActivateParticle",
+      "m_SuccessfulAbilityParryParticle",
+      "m_PreviewPathParticle",
+      "m_previewParticle",
+      "m_strParticleStatusEffect",
+      "m_MeleeAttackParticle",
+      "m_MeleeSwingParticle",
+      "m_MeleeImpactParticle",
+      "m_szBulletTravelTracerParticle",
+      "m_hLowHealthParticle",
+      "m_hDeathParticle",
+      "m_ShieldActiveParticle"
+    ]
+  },
+  "panorama": {
+    "enabled": true,
+    "strip_source_map_srma": false,
+    "blur_policy": "mipmapgaussian",
+    "remove_box_shadow_in_keyframes": true,
+    "remove_box_shadow_non_focus": false,
+    "remove_decorative_opacity_masks": [
+      "text_speckle_mask_main_psd.vtex"
+    ],
+    "preserve_structural_masks": [
+      "healthbar_backer_mask.vsvg",
+      "healthbar_backer_horiz_mask.vsvg",
+      "healthbar_backer_vert_mask.vsvg",
+      "healthbar_mask_png.vtex",
+      "hero_image_mask_psd.vtex"
+    ],
+    "zero_transition_duration": false,
+    "disable_decorative_infinite_animations": true,
+    "preserve_critical_animation_names": [
+      "health_pulse",
+      "health_pulse_text",
+      "low_health",
+      "stun",
+      "silence"
+    ]
+  }
+}
