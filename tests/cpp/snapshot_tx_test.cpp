@@ -2,6 +2,8 @@
 #include "opi/SnapshotTx.hpp"
 #include "opi/Sha256.hpp"
 
+#include <nlohmann/json.hpp>
+
 #include <filesystem>
 
 namespace {
@@ -118,9 +120,18 @@ TEST_CASE(BlocksWriteWhenStateFlagsNotFourAndRecoversStagedJournal) {
     const std::string sha = opi::Sha256Hex("VANILLA");
     plat.WriteTextFileAtomic(base / "state" / "blobs" / (sha + ".bak"), "VANILLA");
     plat.WriteTextFileAtomic(target, "CORRUPTED_HALF_WRITE");
-    plat.WriteTextFileAtomic(base / "state" / "journal.json",
-        std::string("{\"tx_id\":\"crash1\",\"tx_state\":\"STAGED\",\"files\":[{\"role\":\"gameinfo.gi\",\"path\":\"") +
-        target.string() + "\",\"existed_before\":true,\"sha256_before\":\"" + sha + "\",\"backup_blob\":\"blobs/" + sha + ".bak\"}]}");
+    const nlohmann::json synthetic_journal = {
+        {"tx_id", "crash1"},
+        {"tx_state", "STAGED"},
+        {"files", nlohmann::json::array({{
+            {"role", "gameinfo.gi"},
+            {"path", target.string()},
+            {"existed_before", true},
+            {"sha256_before", sha},
+            {"backup_blob", "blobs/" + sha + ".bak"}
+        }})}
+    };
+    plat.WriteTextFileAtomic(base / "state" / "journal.json", synthetic_journal.dump());
 
     const auto rec = tx.RecoverIncompleteTransactions();
     REQUIRE(rec.ok);
