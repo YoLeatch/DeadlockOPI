@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "03-panorama-ui-optimization.md / panorama.dll engine limits",
+  "selectorListBytes": 2047,
+  "selectorChars": 256,
+  "propertyValueBytes": 4095,
+  "defineBytes": 1023,
+  "forbidOpacityMaskNone": true,
+  "forbidCombinators": ["+", "~"],
+  "allowedAtRules": ["@define", "@keyframes", "@import"],
+  "notes": "Delete decorative opacity-mask declarations completely instead of emitting opacity-mask: none;"
+}

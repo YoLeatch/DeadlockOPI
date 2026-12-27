@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeadlockOPI — Otimizador Modular</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">OPI</div>
+        <div>
+          <h1>DeadlockOPI</h1>
+          <span class="sub">MIT · Caminho B · v0.1</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Navegação principal">
+        <button class="nav-btn active" data-view="dashboard">1. Diagnóstico</button>
+        <button class="nav-btn" data-view="presets">2. Presets &amp; Camadas</button>
+        <button class="nav-btn" data-view="benchmark">3. Benchmark A/B</button>
+        <button class="nav-btn" data-view="snapshots">4. Snapshots &amp; Restaurar</button>
+        <button class="nav-btn" data-view="privacy">5. Patch &amp; Privacidade</button>
+      </nav>
+      <div class="status-pill" id="safe-status-pill">
+        <span class="dot green"></span> Zero-Injection Ativo
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Dashboard Diagnóstico</h2>
+          <p class="muted" id="build-subtitle">Deadlock Build 6965 · Base orientada a evidências</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-danger" id="btn-global-restore">1-Click Restaurar Vanilla</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="grid-2">
+          <article class="card">
+            <h3>Hardware Detectado</h3>
+            <dl class="kv-list" id="hw-summary"></dl>
+            <p class="hint" id="hw-warnings"></p>
+          </article>
+          <article class="card">
+            <h3>Gargalo Principal</h3>
+            <div class="badge badge-info" id="bottleneck-badge">Aguardando medição</div>
+            <p id="bottleneck-desc" class="muted">Execute uma captura via PresentMon / ETW ou importe um CSV para classificar CPU, GPU, VRAM, Stutter ou UI-Decay.</p>
+            <div class="sparkline-box">
+              <span class="muted small">Deriva Longitudinal (Min 5 → Min 35)</span>
+              <svg id="decay-sparkline" viewBox="0 0 260 56" role="img" aria-label="Sparkline Min 5 para Min 35"></svg>
+            </div>
+            <button class="btn btn-primary" id="btn-diagnose">Diagnosticar (Sessão ou Replay)</button>
+          </article>
+        </div>
+        <details class="card accordion">
+          <summary>Ver dados técnicos (PresentMon v2 / HAGS / Runtime)</summary>
+          <pre id="tech-details" class="mono-box">Nenhuma captura carregada.</pre>
+        </details>
+      </section>
+
+      <section class="view" id="view-presets">
+        <div class="preset-grid" id="preset-grid"></div>
+        <article class="card">
+          <h3>Camadas Independentes</h3>
+          <div class="layer-list" id="layer-list"></div>
+          <div class="row-actions">
+            <button class="btn btn-secondary" id="btn-dry-run">Simular (Dry-Run)</button>
+            <button class="btn btn-primary" id="btn-apply-preset">Aplicar Preset Selecionado</button>
+          </div>
+          <pre id="apply-output" class="mono-box hidden"></pre>
+        </article>
+      </section>
+
+      <section class="view" id="view-benchmark">
+        <article class="card">
+          <div class="row-between">
+            <div>
+              <h3>Auto-Tuning Científico (Baseline → Camadas)</h3>
+              <p class="muted">Telemetria 100% externa via PresentMon API v2.6.1 / ETW com gate estatístico 2× ruído e confirmação ABBA.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-run-bench">Iniciar Auto-Tuning Wizard</button>
+          </div>
+          <div id="bench-decision-banner" class="banner hidden"></div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Métrica</th>
+                <th>Baseline</th>
+                <th>Candidato</th>
+                <th>Delta</th>
+              </tr>
+            </thead>
+            <tbody id="bench-table-body">
+              <tr><td colspan="4" class="muted">Nenhum benchmark executado nesta sessão.</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <section class="view" id="view-snapshots">
+        <article class="card">
+          <h3>Linha do Tempo de Snapshots (WAL + SHA-256)</h3>
+          <p class="muted">Inclui <code>gameinfo.gi</code> (3-way merge), <code>video.txt</code>, <code>machine_convars.vcfg</code> e <code>localconfig.vdf</code> (fechamento gracioso Steam 60 s).</p>
+          <div id="snapshot-list" class="snapshot-list"></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-privacy">
+        <div class="grid-2">
+          <article class="card">
+            <h3>Log de Patch (<code>appmanifest_1422450.acf</code>)</h3>
+            <p class="muted">Detecção automática de mudança de <code>buildid</code>, <code>USER_DRIFT</code> e conflito externo com Mod Managers.</p>
+            <div id="patch-log" class="mono-box">Status: CLEAN · Aguardando inspeção Steam.</div>
+          </article>
+          <article class="card">
+            <h3>Privacidade &amp; Exportação Anônima</h3>
+            <p class="muted">Allowlist estrita: remove <code>steam_id</code>, caminhos absolutos, hostname e tokens antes de salvar.</p>
+            <button class="btn btn-secondary" id="btn-preview-export">Preview JSON Sanitizado</button>
+            <pre id="export-preview" class="mono-box hidden"></pre>
+          </article>
+        </div>
+      </section>
+
+      <footer class="toast-bar muted" id="status-log">Pronto.</footer>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="risk-modal" role="dialog" aria-modal="true" aria-labelledby="risk-modal-title">
+    <div class="modal-card">
+      <h3 id="risk-modal-title">Aviso de Camada Experimental</h3>
+      <p id="risk-modal-body" class="muted"></p>
+      <div class="row-actions">
+        <button class="btn btn-secondary" id="risk-cancel">Cancelar</button>
+        <button class="btn btn-danger" id="risk-confirm">Entendi os riscos</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

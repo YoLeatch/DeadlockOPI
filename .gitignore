@@ -1,0 +1,27 @@
+# Build directories
+build/
+build-*/
+bin/
+out/
+
+# Downloaded Windows SDKs
+third_party/webview2/
+third_party/presentmon/
+
+# Runtime / temp / backups
+*.bak
+*.opi.tmp
+*.etl
+*.csv.tmp
+.opi_state/
+
+# IDE / OS
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# Node
+node_modules/

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "unverified_pgi_sections": [
+    "Engine2",
+    "MaterialSystem2",
+    "NetworkSystem",
+    "Particles",
+    "RenderSystem",
+    "SceneSystem",
+    "WorldRenderer"
+  ],
+  "protected_filesystem_keys": [
+    "UserSettingsPathID",
+    "Game_UILanguage",
+    "Game_LowViolence"
+  ],
+  "protected_root_keys": [
+    "PGIVersion",
+    "ResourceCompiler",
+    "BakedLighting"
+  ],
+  "hard_deny_convars": [
+    "fog_enable",
+    "r_enable_volume_fog",
+    "r_drawparticles",
+    "r_drawdecals",
+    "mat_fullbright",
+    "r_citadel_npr_outlines",
+    "citadel_player_outline_enemies",
+    "r_citadel_see_thru_walls_opacity",
+    "sc_disable_culling_boxes",
+    "r_render_portals"
+  ],
+  "caution_gated_convars": {
+    "cl_ragdoll_limit": {
+      "hold_out_of_defaults": true,
+      "reason": "Risco de quebrar leitura visual da ultimate do Doorman ate validacao EXP-M06"
+    },
+    "r_farz": {
+      "min_allowed": 7000,
+      "deny_below_min": true,
+      "reason": "Pop-in severo / vantagem indevida abaixo de 7000"
+    },
+    "r_particle_max_detail_level": {
+      "min_allowed": 1,
+      "reason": "Valor 0 retido ate auditoria visual cega de telegraphs (EXP-M06)"
+    },
+    "r_particle_max_texture_layers": {
+      "min_allowed": 4,
+      "reason": "Abaixo de 4 pode ocultar efeitos de habilidades"
+    }
+  },
+  "placebo_dead_flags": [
+    "-novid",
+    "-nojoy",
+    "-threads",
+    "-high"
+  ],
+  "placebo_dead_convars": [
+    "r_lod",
+    "r_rootlod",
+    "mat_queue_mode",
+    "cl_forcepreload",
+    "cl_threaded_bone_setup",
+    "panorama_max_fps",
+    "panorama_max_overlay_fps",
+    "r_citadel_enable_pano_world_blur",
+    "dsp_slow_cpu",
+    "dsd_slow_cpu",
+    "r_arealights",
+    "r_area_lights",
+    "r_particle_shadows",
+    "r_citadel_mboit",
+    "r_citadel_motion_blur",
+    "r_citadel_outlines",
+    "r_particle_explicit_fetch",
+    "r_texture_stream_resolution_bias"
+  ],
+  "safe_ceilings": {
+    "r_texture_stream_mip_bias": {
+      "max_without_vpk": 4,
+      "reason": "Acima de 4 quebra luzes das Sinner's Sacrifice sem VPK mod"
+    },
+    "volume_fog_width": {
+      "min": 64
+    },
+    "volume_fog_height": {
+      "min": 64
+    },
+    "volume_fog_depth": {
+      "min": 48
+    },
+    "r_texture_stream_max_resolution": {
+      "min": 512
+    }
+  },
+  "video_txt_only_keys": [
+    "mat_vsync"
+  ],
+  "video_txt_mirror_keys": [
+    "r_citadel_shadow_quality",
+    "r_citadel_distancefield_shadows",
+    "lb_enable_shadow_casting",
+    "lb_csm_override_staticgeo_cascades",
+    "lb_csm_override_staticgeo_cascades_value",
+    "r_citadel_ssao_quality",
+    "r_citadel_distancefield_ao_quality",
+    "r_citadel_fog_quality",
+    "volume_fog_width",
+    "volume_fog_height",
+    "volume_fog_depth",
+    "r_distancefield_enable",
+    "r_citadel_antialiasing",
+    "r_effects_bloom",
+    "r_post_bloom",
+    "r_depth_of_field",
+    "r_dashboard_render_quality",
+    "cl_particle_fallback_base",
+    "cl_particle_fallback_multiplier",
+    "r_particle_max_detail_level",
+    "r_texture_stream_mip_bias",
+    "r_low_latency",
+    "mat_viewportscale"
+  ],
+  "disallowed_third_party_tools": [
+    "dxvk",
+    "optiscaler",
+    "anr",
+    "lsfg",
+    "special_k"
+  ]
+}

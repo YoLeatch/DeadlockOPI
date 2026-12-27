@@ -1,0 +1,5 @@
+* text=auto
+tests/fixtures/** text eol=lf
+*.gi text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf

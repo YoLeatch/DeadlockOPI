@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  linux-gcc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Configure (GCC)
+        run: cmake -S . -B build-gcc -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build-gcc --parallel
+      - name: Test
+        run: ctest --test-dir build-gcc --output-on-failure
+
+  linux-clang-sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang and sanitizer runtime
+        run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev ninja-build
+      - name: Configure (Clang ASan + UBSan)
+        run: cmake -S . -B build-clang -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DOPI_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build-clang --parallel
+      - name: Test
+        run: ctest --test-dir build-clang --output-on-failure
+
+  node-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify embedded UI assets
+        run: node tools/embed_ui.js --check
+      - name: Run Node tests
+        run: node --test tests/ui/ui_logic_test.js tests/tools/catalog_sync_test.js
+
+  windows-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Microsoft.Web.WebView2 NuGet (BSD-3-Clause)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path third_party | Out-Null
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.2903.40" -OutFile third_party/webview2.zip
+          Expand-Archive -Path third_party/webview2.zip -DestinationPath third_party/webview2 -Force
+          Remove-Item third_party/webview2.zip
+      - name: Build and Test (MSVC x64 /MT)
+        shell: cmd
+        run: build.bat tests
